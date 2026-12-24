@@ -1,0 +1,6 @@
+{
+  "name": "KeyPath",
+  "description": "Interactive keyboard typing tutor with step-by-step lessons, live finger placement guide, speed tests, and key accuracy heatmap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
