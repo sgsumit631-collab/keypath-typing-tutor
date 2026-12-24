@@ -93,6 +93,20 @@ function formatOrdinal(rank: number): string {
   return `${rank}th`;
 }
 
+function formatRankWord(rank: number): string {
+  if (rank === 1) return 'First';
+  if (rank === 2) return 'Second';
+  if (rank === 3) return 'Third';
+  return 'Fourth';
+}
+
+function getRankBadgeClass(rank: number): string {
+  if (rank === 1) return 'bg-amber-400 text-slate-950 border-amber-500';
+  if (rank === 2) return 'bg-slate-200 text-slate-900 border-slate-300';
+  if (rank === 3) return 'bg-orange-400 text-slate-950 border-orange-500';
+  return 'bg-slate-700 text-slate-100 border-slate-600';
+}
+
 export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
   const [phase, setPhase] = useState<RacePhase>('TITLE_MENU');
   const [difficulty, setDifficulty] = useState<RaceDifficulty>('easy');
@@ -318,7 +332,13 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
     playerWpm,
   ]);
 
-  const playerRank = standings.findIndex((c) => c.isPlayer) + 1;
+  const rankById = useMemo(() => {
+    const map = new Map<string, number>();
+    standings.forEach((c, idx) => map.set(c.id, idx + 1));
+    return map;
+  }, [standings]);
+
+  const playerRank = rankById.get('player') ?? 1;
   const trackCars = [
     {
       id: 'player',
@@ -330,6 +350,7 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
       wpm: playerWpm,
       boosting: isBoosting,
       isPlayer: true,
+      rank: rankById.get('player') ?? 1,
     },
     ...diffMeta.bots.map((bot, idx) => ({
       id: bot.id,
@@ -341,6 +362,7 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
       wpm: botWpms[idx],
       boosting: phase === 'RACING' && botWpms[idx] >= bot.baseWpm + bot.variance * 0.5,
       isPlayer: false,
+      rank: rankById.get(bot.id) ?? idx + 2,
     })),
   ];
 
@@ -437,6 +459,51 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
         </span>
       </div>
 
+      {/* Live 1st / 2nd / 3rd / 4th Ranking Bar */}
+      <div
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        aria-label="Live race positions"
+      >
+        {standings.map((car, idx) => {
+          const rank = idx + 1;
+          return (
+            <div
+              key={car.id}
+              className={[
+                'flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors',
+                car.isPlayer
+                  ? 'border-blue-500 bg-blue-50/70 dark:border-blue-500/70 dark:bg-blue-950/35'
+                  : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-[#161b22]',
+              ].join(' ')}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={[
+                    'inline-flex h-5 w-8 shrink-0 items-center justify-center rounded border font-mono text-[10px] font-bold tabular-nums',
+                    getRankBadgeClass(rank),
+                  ].join(' ')}
+                >
+                  {formatOrdinal(rank)}
+                </span>
+                <span
+                  className={[
+                    'truncate font-medium',
+                    car.isPlayer
+                      ? 'text-blue-900 dark:text-blue-200'
+                      : 'text-slate-700 dark:text-slate-200',
+                  ].join(' ')}
+                >
+                  {car.name}
+                </span>
+              </div>
+              <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                {phase === 'TITLE_MENU' ? formatRankWord(rank) : `${car.wpm} wpm`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
       {/* 4-Lane Racing Track Canvas */}
       <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-slate-900 shadow-sm dark:border-slate-700">
         {/* Top Red/White Racing Curb */}
@@ -454,7 +521,7 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
           {[25, 50, 75].map((pct) => (
             <div
               key={pct}
-              style={{ left: `calc(84px + (100% - 140px) * ${pct / 100})` }}
+              style={{ left: `calc(120px + (100% - 176px) * ${pct / 100})` }}
               className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-slate-600/50"
             >
               <span className="ml-1 text-[9px] font-mono text-slate-500">{pct}%</span>
@@ -483,19 +550,30 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
                 car.isPlayer ? 'bg-blue-950/30' : '',
               ].join(' ')}
             >
-              {/* Lane Label */}
-              <div className="z-10 flex w-[70px] shrink-0 flex-col">
+              {/* Lane Label + Live Rank Badge */}
+              <div className="z-10 flex w-[108px] shrink-0 items-center gap-2 pr-2">
                 <span
                   className={[
-                    'truncate text-xs font-semibold',
-                    car.isPlayer ? 'text-blue-300' : 'text-slate-300',
+                    'inline-flex h-5 w-8 shrink-0 items-center justify-center rounded border font-mono text-[10px] font-bold tabular-nums',
+                    getRankBadgeClass(car.rank),
                   ].join(' ')}
+                  title={`${formatRankWord(car.rank)} place`}
                 >
-                  {car.label}
+                  {formatOrdinal(car.rank)}
                 </span>
-                <span className="font-mono text-[10px] text-slate-400 tabular-nums">
-                  {car.wpm} wpm
-                </span>
+                <div className="min-w-0 flex-1">
+                  <span
+                    className={[
+                      'block truncate text-xs font-semibold',
+                      car.isPlayer ? 'text-blue-300' : 'text-slate-300',
+                    ].join(' ')}
+                  >
+                    {car.label}
+                  </span>
+                  <span className="block font-mono text-[10px] text-slate-400 tabular-nums">
+                    {car.wpm} wpm
+                  </span>
+                </div>
               </div>
 
               {/* Car Track Rail */}
@@ -514,6 +592,14 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
                     stripe={car.stripe}
                     isBoosting={car.boosting}
                   />
+                  <span
+                    className={[
+                      'pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 rounded border px-1 font-mono text-[9px] font-bold leading-tight tabular-nums shadow-xs',
+                      getRankBadgeClass(car.rank),
+                    ].join(' ')}
+                  >
+                    {formatOrdinal(car.rank)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -747,19 +833,93 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
               </div>
             </div>
 
-            {/* Standings Table */}
-            <div className="w-full lg:max-w-[420px]">
-              <h3 className="mb-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                Race Standings
+            {/* Visual 1st / 2nd / 3rd / 4th Podium + Standings */}
+            <div className="w-full lg:max-w-[460px]">
+              <h3 className="mb-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                {isHi ? 'Winner Podium (1st · 2nd · 3rd · 4th)' : 'Final Podium (1st · 2nd · 3rd · 4th)'}
               </h3>
-              <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+
+              {/* Raised 2nd - 1st - 3rd Podium */}
+              <div className="grid grid-cols-3 items-end gap-2.5 pt-2">
+                {[1, 0, 2].map((standIdx) => {
+                  const racer = standings[standIdx];
+                  if (!racer) return null;
+                  const rank = standIdx + 1;
+                  const barHeight = rank === 1 ? 'h-24' : rank === 2 ? 'h-16' : 'h-12';
+                  const barTone =
+                    rank === 1
+                      ? 'bg-amber-400/90 text-slate-950 border-amber-500'
+                      : rank === 2
+                      ? 'bg-slate-200 text-slate-900 border-slate-300 dark:bg-slate-300'
+                      : 'bg-orange-400/90 text-slate-950 border-orange-500';
+                  return (
+                    <div key={racer.id} className="flex flex-col items-center text-center">
+                      {rank === 1 && (
+                        <Trophy className="mb-1 h-5 w-5 text-amber-500" />
+                      )}
+                      <span
+                        className={[
+                          'max-w-full truncate text-xs font-semibold',
+                          racer.isPlayer
+                            ? 'text-blue-600 dark:text-blue-400'
+                            : 'text-slate-800 dark:text-slate-200',
+                        ].join(' ')}
+                      >
+                        {racer.name}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
+                        {racer.wpm} WPM
+                      </span>
+                      <div
+                        className={[
+                          'mt-1.5 flex w-full flex-col items-center justify-center rounded-t-lg border border-b-0 font-display',
+                          barHeight,
+                          barTone,
+                        ].join(' ')}
+                      >
+                        <span className="text-lg font-bold leading-none tabular-nums">
+                          {formatOrdinal(rank)}
+                        </span>
+                        <span className="mt-0.5 text-[10px] font-medium opacity-85">
+                          {formatRankWord(rank)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 4th Place Strip */}
+              {standings[3] && (
+                <div className="mt-2.5 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-slate-900/60">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-5 w-9 items-center justify-center rounded border border-slate-600 bg-slate-700 font-mono text-[10px] font-bold text-slate-100">
+                      4th
+                    </span>
+                    <span className="font-medium text-slate-700 dark:text-slate-200">
+                      {standings[3].name}
+                    </span>
+                    <span className="text-slate-400">· Fourth</span>
+                  </div>
+                  <span className="font-mono text-slate-600 tabular-nums dark:text-slate-300">
+                    {standings[3].wpm} WPM
+                    {standings[3].finishedAtSec !== null
+                      ? ` · ${standings[3].finishedAtSec.toFixed(1)}s`
+                      : ` · ${Math.round(standings[3].progress)}%`}
+                  </span>
+                </div>
+              )}
+
+              {/* Detailed Table */}
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
                     <tr>
-                      <th className="px-3.5 py-2">Pos</th>
-                      <th className="px-3.5 py-2">Racer</th>
-                      <th className="px-3.5 py-2 text-right">WPM</th>
-                      <th className="px-3.5 py-2 text-right">Status</th>
+                      <th className="px-3 py-2">Pos</th>
+                      <th className="px-3 py-2">Racer</th>
+                      <th className="px-3 py-2 text-right">WPM</th>
+                      <th className="px-3 py-2 text-right">Speed</th>
+                      <th className="px-3 py-2 text-right">Time</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
@@ -770,11 +930,11 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
                           c.isPlayer ? 'bg-blue-50/70 font-medium dark:bg-blue-950/30' : ''
                         }
                       >
-                        <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums">
-                          {formatOrdinal(idx + 1)}
+                        <td className="px-3 py-2 font-mono tabular-nums">
+                          {formatOrdinal(idx + 1)} · {formatRankWord(idx + 1)}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <span className="inline-flex items-center gap-2">
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center gap-1.5">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: c.color }}
@@ -782,10 +942,13 @@ export function CarRaceView({ settings, onRaceComplete }: CarRaceViewProps) {
                             {c.name}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono tabular-nums">
+                        <td className="px-3 py-2 text-right font-mono tabular-nums">
                           {c.wpm}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                        <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          {c.speedKmh} km/h
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono text-slate-500 tabular-nums dark:text-slate-400">
                           {c.finishedAtSec !== null
                             ? `${c.finishedAtSec.toFixed(1)}s`
                             : `${Math.round(c.progress)}%`}
