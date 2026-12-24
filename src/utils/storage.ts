@@ -28,9 +28,9 @@ export const DEFAULT_SUBSCRIPTION = {
 };
 
 export const DEFAULT_PAYMENT_CONFIG = {
-  upiId: '',
+  upiId: '6203865643@axl',
   payeeName: OWNER_INFO.name,
-  whatsapp: '',
+  whatsapp: '918409510480',
 };
 
 export const DEFAULT_DATA: PersistedData = {
@@ -98,18 +98,20 @@ export function loadPersistedData(): PersistedData {
           },
       paymentConfig: {
         upiId:
-          typeof parsed.paymentConfig?.upiId === 'string'
+          typeof parsed.paymentConfig?.upiId === 'string' &&
+          parsed.paymentConfig.upiId.trim().length > 0
             ? parsed.paymentConfig.upiId.trim()
-            : '',
+            : DEFAULT_PAYMENT_CONFIG.upiId,
         payeeName:
           typeof parsed.paymentConfig?.payeeName === 'string' &&
           parsed.paymentConfig.payeeName.trim().length > 0
             ? parsed.paymentConfig.payeeName.trim()
             : OWNER_INFO.name,
         whatsapp:
-          typeof parsed.paymentConfig?.whatsapp === 'string'
+          typeof parsed.paymentConfig?.whatsapp === 'string' &&
+          parsed.paymentConfig.whatsapp.trim().length > 0
             ? parsed.paymentConfig.whatsapp.trim()
-            : '',
+            : DEFAULT_PAYMENT_CONFIG.whatsapp,
       },
     };
   } catch {
