@@ -15,7 +15,7 @@ export const OWNER_INFO = {
   name: 'Sumit Kumar',
   email: 'sgsumit631@gmail.com',
   planPriceInr: 300,
-  planName: 'KeyPath Pro',
+  planName: 'KeyRaftar Pro',
 };
 
 export const DEFAULT_SUBSCRIPTION = {

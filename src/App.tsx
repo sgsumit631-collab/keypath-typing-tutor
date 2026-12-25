@@ -258,7 +258,7 @@ export default function App() {
             onClick={() => setView('practice')}
             className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 dark:text-slate-100"
           >
-            KeyPath
+            KeyRaftar
           </button>
 
           {/* Zone 2: 4 concise single-line navigation links */}
@@ -399,7 +399,7 @@ export default function App() {
       <footer className="border-t border-slate-200/80 py-5 dark:border-slate-800/80">
         <div className="mx-auto flex max-w-[1160px] flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
           <span>
-            © 2026 KeyPath · Owned by{' '}
+            © 2026 KeyRaftar · Owned by{' '}
             <strong className="font-medium text-slate-700 dark:text-slate-200">
               {OWNER_INFO.name}
             </strong>

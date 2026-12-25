@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
-          name: 'KeyPath — Typing Tutor',
-          short_name: 'KeyPath',
+          name: 'KeyRaftar — Typing Tutor',
+          short_name: 'KeyRaftar',
           description:
-            'Learn touch typing step by step with an interactive keyboard, finger placement guide, and speed tests.',
+            'Learn touch typing step by step with KeyRaftar — interactive keyboard, finger guide, speed tests, and car racing game.',
           theme_color: '#2563eb',
           background_color: '#f4f6f8',
           display: 'standalone',

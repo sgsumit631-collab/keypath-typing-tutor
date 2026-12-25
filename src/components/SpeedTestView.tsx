@@ -116,7 +116,7 @@ export function SpeedTestView({
                       ? 'text-slate-400 hover:text-blue-600 dark:text-slate-500 dark:hover:text-blue-400'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
                   ].join(' ')}
-                  title={isLocked ? 'Unlock with KeyPath Pro (₹300/month)' : undefined}
+                  title={isLocked ? 'Unlock with KeyRaftar Pro (₹300/month)' : undefined}
                 >
                   {isLocked && <Lock className="h-3 w-3" />}
                   {d}s

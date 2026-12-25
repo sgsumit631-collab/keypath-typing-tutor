@@ -203,7 +203,7 @@ export function PricingView({
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
             {isHi
               ? 'Home Row se free start karo, aur poora typing course ₹300/month mein direct UPI payment se unlock karo.'
-              : 'Start learning the home row for free. Upgrade to KeyPath Pro for ₹300 per month with direct UPI payment.'}
+              : 'Start learning the home row for free. Upgrade to KeyRaftar Pro for ₹300 per month with direct UPI payment.'}
           </p>
         </div>
 
@@ -549,7 +549,7 @@ export function PricingView({
           </button>
           <a
             href={`mailto:${OWNER_INFO.email}?subject=${encodeURIComponent(
-              `KeyPath Pro Subscription (₹${OWNER_INFO.planPriceInr}/month)`
+              `KeyRaftar Pro Subscription (₹${OWNER_INFO.planPriceInr}/month)`
             )}`}
             className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
@@ -666,7 +666,7 @@ export function PricingView({
                 <div className="mt-4 flex flex-col gap-2">
                   <a
                     href={`mailto:${OWNER_INFO.email}?subject=${encodeURIComponent(
-                      `KeyPath Pro UPI Payment Proof (₹${OWNER_INFO.planPriceInr})`
+                      `KeyRaftar Pro UPI Payment Proof (₹${OWNER_INFO.planPriceInr})`
                     )}&body=${encodeURIComponent(proofBody)}`}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                   >
